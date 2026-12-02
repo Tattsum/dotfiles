@@ -228,16 +228,18 @@ fi
 
 echo ""
 echo "------------------------------"
-echo "🛡 エージェントの Bash を検査する hook をビルドします..."
+echo "🛡 エージェントの hook と memory の棚卸しツールをビルドします..."
 echo "------------------------------"
-# Bash を呼ぶたびに起動するので、go run で毎回コンパイルせず、ビルド済みのバイナリを置く。
+# hook として Bash やセッション開始のたびに起動するので、go run で毎回コンパイルせず、ビルド済みのバイナリを置く。
 if command -v go >/dev/null 2>&1; then
   mkdir -p "$HOME/.local/bin"
-  if go build -C "$DOTFILES_DIR/tools/agent-bash-guard" -o "$HOME/.local/bin/agent-bash-guard" .; then
-    echo "  ✅ $HOME/.local/bin/agent-bash-guard"
-  else
-    echo "  ⚠️ agent-bash-guard をビルドできませんでした。上の出力を確認してください（他のセットアップは続行します）"
-  fi
+  for tool in agent-bash-guard memory-inventory; do
+    if go build -C "$DOTFILES_DIR/tools/$tool" -o "$HOME/.local/bin/$tool" .; then
+      echo "  ✅ $HOME/.local/bin/$tool"
+    else
+      echo "  ⚠️ $tool をビルドできませんでした。上の出力を確認してください（他のセットアップは続行します）"
+    fi
+  done
 else
   echo "  ⏭ go が見つからないためスキップ（Go を入れてから install.sh を再実行）"
 fi
