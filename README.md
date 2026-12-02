@@ -161,6 +161,22 @@ sandbox の中で必ず失敗する書き方や、使わないと決めたコマ
   hook を実行しません。
 - テスト: `cd tools/agent-bash-guard && go test ./...`。
 
+### memory の棚卸しツール（memory-inventory）
+
+`tools/memory-inventory/` は、Claude Code の auto memory（`~/.claude/projects/*/memory/`）と、
+グローバルの memory（本文は `~/.claude/global-memory/`、索引は `~/.claude/rules/global-memory.md`）を棚卸しします。
+`dotfiles-memory-review` skill が、見直しの前後にこれを使います。
+
+- `memory-inventory scan`: 件数・未見直しの件数を JSON で出し、索引と実ファイルの 1 対 1 と frontmatter の形式を確かめます。
+  違反があれば 1 で終わります。当たり先の無い `[[...]]` は違反にせず、知らせ（`notices`）として出します。
+  既定は起動したリポジトリの memory、`--all` で全プロジェクトです。
+- `memory-inventory compare`: 書き換える前と後の memory を比べ、コード片・URL・PR 番号・数値の欠けを出します。
+- `memory-inventory hook`: SessionStart hook として、前回の見直し（memory ディレクトリの `.reviewed-at`）より後に
+  更新された memory と、`.reviewed-at` の 2 行目以降に書いた判断待ちの memory が 5 件以上あるとき、その件数を会話に添えます。登録の仕方は
+  `skills/src/dotfiles-memory-review/SKILL.md` の「通知の hook」にあります。
+- ビルド: `./install.sh` が `go build` して `~/.local/bin/memory-inventory` に置きます。
+- テスト: `cd tools/memory-inventory && go test ./...`。
+
 `zsh/.zshrc` は、Claude Code のシェル（`CLAUDECODE` が設定されている）では `sed`→`sd` などのモダン CLI への
 置き換えと `rm -i` などのエイリアスを張りません。エージェントが素のコマンドの構文で書いても動くようにするためです。
 
