@@ -26,6 +26,18 @@
           }
         ]
       }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "startup",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "test -x \"$HOME/.local/bin/memory-inventory\" && \"$HOME/.local/bin/memory-inventory\" hook || true",
+            "timeout": 10
+          }
+        ]
+      }
     ]
   },
   "model": "claude-opus-5-5",
@@ -150,5 +162,6 @@
       "**Org-specific CLIs**: None configured — observed local tooling is modern-CLI replacements (fd, bat, rg, sd, dust, procs, zoxide) and zellij/helix/yazi",
       "**Routine actions**: local file reads and searches with `fd` and `bat` inside /Users/tatsuma.kano/.dotfiles; `install.sh` symlink runs into $HOME config paths"
     ]
-  }
+  },
+  "skipWorkflowUsageWarning": true
 }
